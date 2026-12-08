@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -71,7 +71,7 @@ class _MenuDetailScreenState extends State<MenuDetailScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                '★★★★★  ${item.rating} · ${item.soldLabel}',
+                '★★★★★  ${item.rating} • ${item.soldLabel}',
                 style: AppTextStyles.label.copyWith(
                   fontSize: 12,
                   color: AppColors.goldStar,

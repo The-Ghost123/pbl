@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -49,13 +49,13 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Halo, Selamat Datang!',
+                      Text(
+                        'Halo, ${appState.userName.split(' ').first}!',
                         style: AppTextStyles.pageTitle,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Nikmati makanan lezat di OISHI ✨',
+                        'Mau makan enak apa hari ini? ✨',
                         style: AppTextStyles.caption.copyWith(fontSize: 11),
                       ),
                     ],
