@@ -67,7 +67,12 @@ class ProfileScreen extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+        padding: EdgeInsets.fromLTRB(
+          18,
+          12,
+          18,
+          104 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           children: [
             OishiAppBar(

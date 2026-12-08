@@ -25,6 +25,7 @@ class MainShell extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      extendBody: true,
       body: IndexedStack(
         index: appState.currentTabIndex,
         children: _tabs,

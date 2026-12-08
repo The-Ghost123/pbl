@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:pbl/app.dart';
@@ -28,9 +29,20 @@ void main() {
     expect(find.text('Menu Favorit'), findsOneWidget);
     expect(find.text('Lontong Gulai Cubadak'), findsOneWidget);
 
-    // Switch to Keranjang tab and verify initial items & summary.
-    await tester.tap(find.text('Keranjang'));
+    final pillFinder = find.byKey(const ValueKey('sliding_pill_indicator'));
+    expect(pillFinder, findsOneWidget);
+    final initialPillLeft = tester.getTopLeft(pillFinder).dx;
+
+    // Switch to Keranjang tab and verify pill slides right & cart summary renders.
+    await tester.tap(find.byTooltip('Keranjang'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 160));
+    final midSlideLeft = tester.getTopLeft(pillFinder).dx;
+    expect(midSlideLeft, greaterThan(initialPillLeft));
+
     await tester.pumpAndSettle();
+    final finalPillLeft = tester.getTopLeft(pillFinder).dx;
+    expect(finalPillLeft, greaterThan(midSlideLeft));
 
     expect(find.text('Subtotal'), findsOneWidget);
     expect(find.text('Rp15.000'), findsOneWidget);

@@ -25,7 +25,12 @@ class CartScreen extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+        padding: EdgeInsets.fromLTRB(
+          18,
+          12,
+          18,
+          92 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           children: [
             OishiAppBar(

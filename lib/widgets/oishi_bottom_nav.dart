@@ -1,23 +1,38 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
-import '../core/theme/app_text_styles.dart';
-
-/// 4-tab bottom navigation bar matching the OISHI Figma layout.
-class OishiBottomNav extends StatelessWidget {
+/// Floating dark capsule bottom navigation bar with a sliding pill indicator.
+class OishiBottomNav extends StatefulWidget {
   const OishiBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
     this.cartBadgeCount = 0,
+    this.showProfileDot = false,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
   final int cartBadgeCount;
+  final bool showProfileDot;
+
+  static const Color _barBackground = Color(0xFF16181C);
+  static const Color _pillColor = Color(0xFF282C32);
+  static const Color _iconColor = Color(0xFFF3F4F6);
+  static const Color _inactiveIconColor = Color(0xFFD9DCE1);
+  static const Color _badgeRed = Color(0xFFFF3040);
+
+  static const double _barHeight = 62;
+  static const double _barPadding = 6;
+  static const Duration _slideDuration = Duration(milliseconds: 340);
 
   static const _items = [
-    (label: 'Beranda', icon: Icons.home_outlined, activeIcon: Icons.home_rounded),
+    (
+      label: 'Beranda',
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+    ),
     (
       label: 'Pesanan',
       icon: Icons.receipt_long_outlined,
@@ -36,84 +51,283 @@ class OishiBottomNav extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(
-          top: BorderSide(color: AppColors.border, width: 1),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 62,
-          child: Row(
-            children: List.generate(_items.length, (index) {
-              final item = _items[index];
-              final isActive = index == currentIndex;
-              final activeColor =
-                  index == 0 ? AppColors.primary : AppColors.accentOrange;
-              final color = isActive ? activeColor : AppColors.textSecondary;
+  State<OishiBottomNav> createState() => _OishiBottomNavState();
+}
 
-              return Expanded(
-                child: InkWell(
-                  onTap: () => onTap(index),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Icon(
-                            isActive ? item.activeIcon : item.icon,
-                            size: 22,
-                            color: color,
-                          ),
-                          if (index == 2 && cartBadgeCount > 0)
-                            Positioned(
-                              right: -8,
-                              top: -4,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 1,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  cartBadgeCount > 99
-                                      ? '99+'
-                                      : '$cartBadgeCount',
-                                  style: const TextStyle(
-                                    color: AppColors.textOnPrimary,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w700,
+class _OishiBottomNavState extends State<OishiBottomNav>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late Animation<double> _positionAnimation;
+  double _currentPosition = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentPosition = widget.currentIndex.toDouble();
+    _controller = AnimationController(
+      vsync: this,
+      duration: OishiBottomNav._slideDuration,
+    );
+    _positionAnimation = AlwaysStoppedAnimation<double>(_currentPosition);
+    _controller.addListener(_handleTick);
+  }
+
+  void _handleTick() {
+    setState(() {
+      _currentPosition = _positionAnimation.value;
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant OishiBottomNav oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentIndex != widget.currentIndex) {
+      final begin = _currentPosition;
+      final end = widget.currentIndex.toDouble();
+      _positionAnimation = Tween<double>(begin: begin, end: end).animate(
+        CurvedAnimation(
+          parent: _controller,
+          curve: Curves.easeOutCubic,
+        ),
+      );
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_handleTick);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final itemCount = OishiBottomNav._items.length;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(18, 0, 18, bottomInset > 0 ? bottomInset + 6 : 14),
+      child: Container(
+        height: OishiBottomNav._barHeight,
+        padding: const EdgeInsets.all(OishiBottomNav._barPadding),
+        decoration: BoxDecoration(
+          color: OishiBottomNav._barBackground,
+          borderRadius: BorderRadius.circular(OishiBottomNav._barHeight / 2),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.08),
+            width: 1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.28),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final trackWidth = constraints.maxWidth;
+            final slotWidth = trackWidth / itemCount;
+            final pillHeight =
+                OishiBottomNav._barHeight - (OishiBottomNav._barPadding * 2);
+
+            // Subtle elastic horizontal stretch mid-slide that settles back to 0.
+            final progress = _controller.isAnimating ? _controller.value : 0.0;
+            final stretch = math.sin(progress * math.pi) * 10.0;
+            final pillWidth = (slotWidth + stretch).clamp(slotWidth, trackWidth);
+            final rawLeft =
+                (_currentPosition * slotWidth) - (pillWidth - slotWidth) / 2;
+            final pillLeft = rawLeft.clamp(0.0, trackWidth - pillWidth);
+
+            return Stack(
+              children: [
+                Positioned(
+                  left: pillLeft,
+                  top: 0,
+                  width: pillWidth,
+                  height: pillHeight,
+                  child: DecoratedBox(
+                    key: const ValueKey('sliding_pill_indicator'),
+                    decoration: BoxDecoration(
+                      color: OishiBottomNav._pillColor,
+                      borderRadius: BorderRadius.circular(pillHeight / 2),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.05),
+                        width: 0.8,
+                      ),
+                    ),
+                  ),
+                ),
+                Row(
+                  children: List.generate(itemCount, (index) {
+                    final item = OishiBottomNav._items[index];
+                    final isActive = index == widget.currentIndex;
+
+                    return Expanded(
+                      child: Tooltip(
+                        message: item.label,
+                        child: Semantics(
+                          button: true,
+                          selected: isActive,
+                          label: item.label,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => widget.onTap(index),
+                            child: SizedBox(
+                              height: pillHeight,
+                              child: Center(
+                                child: AnimatedScale(
+                                  scale: isActive ? 1.06 : 1.0,
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeOutCubic,
+                                  child: _NavIcon(
+                                    index: index,
+                                    isActive: isActive,
+                                    icon: isActive ? item.activeIcon : item.icon,
+                                    cartBadgeCount: widget.cartBadgeCount,
+                                    showProfileDot: widget.showProfileDot,
                                   ),
                                 ),
                               ),
                             ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        item.label,
-                        style: AppTextStyles.navLabel.copyWith(
-                          color: color,
-                          fontWeight:
-                              isActive ? FontWeight.w700 : FontWeight.w400,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
+                    );
+                  }),
                 ),
-              );
-            }),
-          ),
+              ],
+            );
+          },
         ),
       ),
+    );
+  }
+}
+
+class _NavIcon extends StatelessWidget {
+  const _NavIcon({
+    required this.index,
+    required this.isActive,
+    required this.icon,
+    required this.cartBadgeCount,
+    required this.showProfileDot,
+  });
+
+  final int index;
+  final bool isActive;
+  final IconData icon;
+  final int cartBadgeCount;
+  final bool showProfileDot;
+
+  @override
+  Widget build(BuildContext context) {
+    if (index == 3) {
+      return _ProfileAvatarIcon(
+        isActive: isActive,
+        showDot: showProfileDot,
+      );
+    }
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Icon(
+          icon,
+          size: 24,
+          color: isActive
+              ? OishiBottomNav._iconColor
+              : OishiBottomNav._inactiveIconColor,
+        ),
+        if (index == 2 && cartBadgeCount > 0)
+          Positioned(
+            right: -7,
+            bottom: -3,
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 15, minHeight: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+              decoration: BoxDecoration(
+                color: OishiBottomNav._badgeRed,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: isActive
+                      ? OishiBottomNav._pillColor
+                      : OishiBottomNav._barBackground,
+                  width: 1.5,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                cartBadgeCount > 99 ? '99+' : '$cartBadgeCount',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w700,
+                  height: 1.1,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ProfileAvatarIcon extends StatelessWidget {
+  const _ProfileAvatarIcon({
+    required this.isActive,
+    required this.showDot,
+  });
+
+  final bool isActive;
+  final bool showDot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            color: const Color(0xFFE5E7EB),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: isActive ? Colors.white : Colors.transparent,
+              width: 1.6,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: const Icon(
+            Icons.person_rounded,
+            size: 22,
+            color: Color(0xFF7B818A),
+          ),
+        ),
+        if (showDot)
+          Positioned(
+            right: -1,
+            bottom: -1,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: OishiBottomNav._badgeRed,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isActive
+                      ? OishiBottomNav._pillColor
+                      : OishiBottomNav._barBackground,
+                  width: 1.3,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

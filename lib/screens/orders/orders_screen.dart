@@ -37,6 +37,9 @@ class OrdersScreen extends StatelessWidget {
                       ),
                     )
                   : ListView.separated(
+                      padding: EdgeInsets.only(
+                        bottom: 92 + MediaQuery.paddingOf(context).bottom,
+                      ),
                       itemCount: orders.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
