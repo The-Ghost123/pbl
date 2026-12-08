@@ -1,4 +1,4 @@
-import '../models/menu_item.dart';
+﻿import '../models/menu_item.dart';
 
 abstract final class OishiMockData {
   static const List<MenuItem> menuItems = [
@@ -6,7 +6,7 @@ abstract final class OishiMockData {
       id: 'lontong-gulai-cubadak',
       name: 'Lontong Gulai Cubadak',
       price: 5000,
-      emoji: '🍛',
+      emoji: '🍲',
       category: MenuCategory.lontong,
       description:
           'Lontong dengan gulai cubadak khas Minang yang gurih dan lezat.',
@@ -18,7 +18,7 @@ abstract final class OishiMockData {
       id: 'lontong-tauco',
       name: 'Lontong Tauco',
       price: 7000,
-      emoji: '🍲',
+      emoji: '🥣',
       category: MenuCategory.lontong,
       description:
           'Lontong hangat dengan kuah tauco gurih manis, tahu, dan kerupuk.',
@@ -29,7 +29,7 @@ abstract final class OishiMockData {
       id: 'lontong-madura',
       name: 'Lontong Madura',
       price: 8000,
-      emoji: '🍚',
+      emoji: '🍛',
       category: MenuCategory.lontong,
       description:
           'Lontong dengan bumbu kacang khas Madura, telur pindang, dan bawang goreng.',
@@ -40,7 +40,7 @@ abstract final class OishiMockData {
       id: 'lontong-sup',
       name: 'Lontong Sup',
       price: 7000,
-      emoji: '🥣',
+      emoji: '🥘',
       category: MenuCategory.lontong,
       description:
           'Lontong kuah sup kaldu segar dengan suwiran ayam dan sayuran.',
@@ -51,7 +51,7 @@ abstract final class OishiMockData {
       id: 'lontong-pical',
       name: 'Lontong Pical',
       price: 7000,
-      emoji: '🍛',
+      emoji: '🥗',
       category: MenuCategory.lontong,
       description:
           'Lontong dengan sayuran segar dan siraman kuah kacang pical khas Padang.',
@@ -62,7 +62,7 @@ abstract final class OishiMockData {
       id: 'nasi-goreng',
       name: 'Nasi Goreng',
       price: 10000,
-      emoji: '🍚',
+      emoji: '🍛',
       category: MenuCategory.nasi,
       description:
           'Nasi goreng spesial dengan telur mata sapi, acar segar, dan kerupuk renyah.',
@@ -113,7 +113,7 @@ abstract final class OishiMockData {
       title: 'Diskon 20%',
       subtitle: 'Min. belanja Rp30.000',
       expiryText: 'Berlaku sampai 30 Nov 2026',
-      emoji: '🎉',
+      emoji: '🎟️',
       minSubtotal: 30000,
       discountPercent: 20,
     ),
@@ -122,7 +122,7 @@ abstract final class OishiMockData {
       title: 'Gratis Ongkir',
       subtitle: 'Untuk semua pesanan hari ini',
       expiryText: 'Berlaku sampai 30 Nov 2026',
-      emoji: '🚚',
+      emoji: '🛵',
       minSubtotal: 0,
       freeDelivery: true,
     ),
@@ -131,7 +131,7 @@ abstract final class OishiMockData {
       title: 'Potongan Rp5.000',
       subtitle: 'Min. belanja Rp20.000',
       expiryText: 'Berlaku sampai 30 Nov 2026',
-      emoji: '🍜',
+      emoji: '💸',
       minSubtotal: 20000,
       flatDiscount: 5000,
     ),

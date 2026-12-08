@@ -1,9 +1,9 @@
-enum MenuCategory {
+﻿enum MenuCategory {
   semua('Semua', '🍽️'),
-  lontong('Lontong', '🍛'),
-  nasi('Nasi', '🍚'),
+  lontong('Lontong', '🍲'),
+  nasi('Nasi', '🍛'),
   mie('Mie', '🍜'),
-  minuman('Minuman', '🧋');
+  minuman('Minuman', '🥤');
 
   const MenuCategory(this.label, this.emoji);
   final String label;

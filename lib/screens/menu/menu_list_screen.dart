@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -10,7 +10,7 @@ import '../../widgets/oishi_app_bar.dart';
 import '../../widgets/oishi_search_bar.dart';
 import 'menu_detail_screen.dart';
 
-/// Matches Figma frame `OISHI — 02 Daftar Menu` (node 7:14).
+/// Matches Figma frame `OISHI - 02 Daftar Menu` (node 7:14).
 class MenuListScreen extends StatefulWidget {
   const MenuListScreen({
     super.key,
@@ -206,3 +206,4 @@ class _MenuListScreenState extends State<MenuListScreen> {
     );
   }
 }
+

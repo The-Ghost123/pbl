@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../data/mock/oishi_mock_data.dart';
 import '../data/models/menu_item.dart';
@@ -17,7 +17,7 @@ class AppState extends ChangeNotifier {
   String _userPhone = '0812-3456-7890';
   String _userEmail = 'nama@email.com';
   String _deliveryAddress = 'Jl. Khatib Sulaiman No. 123, Padang';
-  String _addressDetail = 'Rumah · Nama penerima · 08xx xxxx xxxx';
+  String _addressDetail = 'Rumah • Nama penerima • 08xx xxxx xxxx';
   int _points = 120;
   VoucherItem? _appliedVoucher;
 
