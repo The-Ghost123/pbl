@@ -19,7 +19,6 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _acceptedTerms = true;
@@ -27,7 +26,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -44,10 +42,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     AppStateScope.of(context).updateUserSession(
-      name: _nameController.text.isEmpty ? 'Budi Santoso' : _nameController.text,
-      email: _emailController.text.isEmpty
-          ? 'budi.santoso@email.com'
-          : _emailController.text,
+      name: _nameController.text.isEmpty
+          ? 'Budi Santoso'
+          : _nameController.text,
+      phone: _phoneController.text.isEmpty
+          ? '0812-3456-7890'
+          : _phoneController.text,
     );
 
     Navigator.of(context).pushAndRemoveUntil(
@@ -97,14 +97,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       hintText: 'Budi Santoso',
                       prefixIcon: Icons.person_outline_rounded,
                       controller: _nameController,
-                    ),
-                    const SizedBox(height: 14),
-                    OishiAuthTextField(
-                      label: 'Email',
-                      hintText: 'budi.santoso@email.com',
-                      prefixIcon: Icons.mail_outline_rounded,
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: 14),
                     OishiAuthTextField(

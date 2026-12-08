@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:pbl/app.dart';
+import 'package:pbl/screens/main_shell.dart';
+import 'package:pbl/state/app_state.dart';
 
 void main() {
-  testWidgets('OISHI splash navigates to login and main home shell',
+  testWidgets(
+      'OISHI splash navigates to phone login without Google or email and enters home',
       (WidgetTester tester) async {
     await tester.pumpWidget(const OishiApp());
 
@@ -17,12 +20,30 @@ void main() {
     await tester.tap(find.text('Mulai Pesan'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Nomor HP'), findsOneWidget);
+    expect(find.text('Kata Sandi'), findsOneWidget);
     expect(find.text('Masuk ke Akun'), findsOneWidget);
-    expect(find.text('Lanjutkan dengan Google'), findsOneWidget);
+    expect(find.text('Email atau Nomor HP'), findsNothing);
+    expect(find.text('Lanjutkan dengan Google'), findsNothing);
 
     // Tap Masuk ke Akun to enter MainShell (Beranda).
     await tester.tap(find.text('Masuk ke Akun'));
     await tester.pumpAndSettle();
+
+    expect(find.text('Halo, Selamat Datang!'), findsOneWidget);
+  });
+
+  testWidgets('Main home shell renders and switches to cart', (
+    WidgetTester tester,
+  ) async {
+    final appState = AppState();
+    addTearDown(appState.dispose);
+    await tester.pumpWidget(
+      AppStateScope(
+        notifier: appState,
+        child: const MaterialApp(home: MainShell()),
+      ),
+    );
 
     expect(find.text('Halo, Selamat Datang!'), findsOneWidget);
     expect(find.text('Kategori Menu'), findsOneWidget);

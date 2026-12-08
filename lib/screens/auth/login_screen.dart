@@ -10,7 +10,7 @@ import '../../widgets/oishi_text_field.dart';
 import '../main_shell.dart';
 import 'register_screen.dart';
 
-/// Matches Figma frame `Login` (node 43:17).
+/// Matches Figma frame `Login` (node 43:17) using phone & password only.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -19,27 +19,22 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _identifierController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
 
   @override
   void dispose() {
-    _identifierController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   void _handleLogin() {
-    final identifier = _identifierController.text.trim();
-    if (identifier.isNotEmpty) {
-      final nameFromEmail = identifier.contains('@')
-          ? identifier.split('@').first.replaceAll('.', ' ')
-          : identifier;
-      AppStateScope.of(context).updateUserSession(
-        name: nameFromEmail,
-        email: identifier.contains('@') ? identifier : 'nama@email.com',
-      );
-    }
+    AppStateScope.of(context).updateUserSession(
+      phone: _phoneController.text.isEmpty
+          ? '0812-3456-7890'
+          : _phoneController.text,
+    );
 
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const MainShell()),
@@ -90,22 +85,21 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: AppColors.textSecondaryAuth,
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
               OishiCard(
                 padding: const EdgeInsets.all(22),
                 borderRadius: 24,
                 borderColor: AppColors.borderAuth,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     OishiAuthTextField(
-                      label: 'Email atau Nomor HP',
-                      hintText: 'budi.santoso@email.com',
-                      prefixIcon: Icons.mail_outline_rounded,
-                      controller: _identifierController,
-                      keyboardType: TextInputType.emailAddress,
+                      label: 'Nomor HP',
+                      hintText: '0812-3456-7890',
+                      prefixIcon: Icons.phone_outlined,
+                      controller: _phoneController,
+                      keyboardType: TextInputType.phone,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     OishiAuthTextField(
                       label: 'Kata Sandi',
                       hintText: 'Masukkan kata sandi',
@@ -121,54 +115,25 @@ class _LoginScreenState extends State<LoginScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text(
-                                'Tautan reset kata sandi telah dikirim.',
+                                'Silakan hubungi bantuan OISHI untuk reset kata sandi.',
                               ),
                             ),
                           );
                         },
                         child: Text(
-                          'Lupa kata sandi?',
-                          style: AppTextStyles.label.copyWith(
-                            fontWeight: FontWeight.w500,
+                          'Lupa Kata Sandi?',
+                          style: AppTextStyles.caption.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
                             color: AppColors.forestGreenAlt,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
                     OishiPrimaryButton(
                       label: 'Masuk ke Akun',
                       trailingArrow: true,
-                      onPressed: _handleLogin,
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Divider(color: AppColors.borderAuth),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          child: Text(
-                            'atau',
-                            style: AppTextStyles.caption.copyWith(
-                              color: AppColors.textSecondaryAuth,
-                            ),
-                          ),
-                        ),
-                        const Expanded(
-                          child: Divider(color: AppColors.borderAuth),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    OishiOutlinedButton(
-                      label: 'Lanjutkan dengan Google',
-                      leading: const Icon(
-                        Icons.account_circle_outlined,
-                        size: 20,
-                        color: AppColors.accentOrange,
-                      ),
                       onPressed: _handleLogin,
                     ),
                   ],

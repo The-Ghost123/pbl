@@ -111,7 +111,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          appState.userEmail,
+                          appState.userPhone,
                           style: AppTextStyles.bodyMuted,
                         ),
                         const SizedBox(height: 4),

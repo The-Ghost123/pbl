@@ -14,6 +14,7 @@ class AppState extends ChangeNotifier {
 
   int _currentTabIndex = 0;
   String _userName = 'Nama Pengguna';
+  String _userPhone = '0812-3456-7890';
   String _userEmail = 'nama@email.com';
   String _deliveryAddress = 'Jl. Khatib Sulaiman No. 123, Padang';
   String _addressDetail = 'Rumah · Nama penerima · 08xx xxxx xxxx';
@@ -25,6 +26,7 @@ class AppState extends ChangeNotifier {
 
   int get currentTabIndex => _currentTabIndex;
   String get userName => _userName;
+  String get userPhone => _userPhone;
   String get userEmail => _userEmail;
   String get deliveryAddress => _deliveryAddress;
   String get addressDetail => _addressDetail;
@@ -58,9 +60,14 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateUserSession({required String name, required String email}) {
-    if (name.trim().isNotEmpty) _userName = name.trim();
-    if (email.trim().isNotEmpty) _userEmail = email.trim();
+  void updateUserSession({
+    String? name,
+    String? phone,
+    String? email,
+  }) {
+    if (name != null && name.trim().isNotEmpty) _userName = name.trim();
+    if (phone != null && phone.trim().isNotEmpty) _userPhone = phone.trim();
+    if (email != null && email.trim().isNotEmpty) _userEmail = email.trim();
     notifyListeners();
   }
 
