@@ -171,7 +171,9 @@ class ProfileScreen extends StatelessWidget {
               width: double.infinity,
               height: 44,
               child: TextButton(
-                onPressed: () {
+                onPressed: () async {
+                  await appState.logout();
+                  if (!context.mounted) return;
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute<void>(
                       builder: (_) => const LoginScreen(),

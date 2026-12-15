@@ -3,7 +3,6 @@
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
-import '../../data/mock/oishi_mock_data.dart';
 import '../../data/models/menu_item.dart';
 import '../../state/app_state.dart';
 import '../../widgets/oishi_app_bar.dart';
@@ -40,8 +39,8 @@ class _MenuListScreenState extends State<MenuListScreen> {
     super.dispose();
   }
 
-  List<MenuItem> get _filteredItems {
-    return OishiMockData.menuItems.where((item) {
+  List<MenuItem> _filteredItems(List<MenuItem> source) {
+    return source.where((item) {
       final matchesCategory = _selectedCategory == MenuCategory.semua ||
           item.category == _selectedCategory;
       final matchesQuery = _query.isEmpty ||
@@ -53,7 +52,7 @@ class _MenuListScreenState extends State<MenuListScreen> {
   @override
   Widget build(BuildContext context) {
     final appState = AppStateScope.of(context);
-    final items = _filteredItems;
+    final items = _filteredItems(appState.menuItems);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -174,17 +173,27 @@ class _MenuListScreenState extends State<MenuListScreen> {
                                     ),
                                   ),
                                   IconButton(
-                                    onPressed: () {
-                                      appState.addToCart(item);
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            '${item.name} masuk keranjang',
+                                    onPressed: () async {
+                                      try {
+                                        await appState.addToCart(item);
+                                        if (!context.mounted) return;
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              '${item.name} masuk keranjang',
+                                            ),
+                                            duration:
+                                                const Duration(seconds: 1),
                                           ),
-                                          duration: const Duration(seconds: 1),
-                                        ),
-                                      );
+                                        );
+                                      } catch (e) {
+                                        if (!context.mounted) return;
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(content: Text(e.toString())),
+                                        );
+                                      }
                                     },
                                     icon: const Icon(
                                       Icons.add_circle_outline_rounded,

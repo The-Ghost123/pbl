@@ -113,20 +113,28 @@ class _MenuDetailScreenState extends State<MenuDetailScreen> {
               OishiPrimaryButton(
                 label: 'Tambah ke Keranjang',
                 leadingIcon: Icons.shopping_cart_outlined,
-                onPressed: () {
-                  AppStateScope.of(context).addToCart(
-                    item,
-                    quantity: _quantity,
-                    note: _noteController.text.trim(),
-                  );
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '${item.name} ($_quantity) ditambahkan ke keranjang',
+                onPressed: () async {
+                  try {
+                    await AppStateScope.of(context).addToCart(
+                      item,
+                      quantity: _quantity,
+                      note: _noteController.text.trim(),
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          '${item.name} ($_quantity) ditambahkan ke keranjang',
+                        ),
                       ),
-                    ),
-                  );
-                  Navigator.of(context).pop();
+                    );
+                    Navigator.of(context).pop();
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(e.toString())),
+                    );
+                  }
                 },
               ),
             ],

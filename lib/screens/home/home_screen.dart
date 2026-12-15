@@ -3,7 +3,6 @@
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/currency_formatter.dart';
-import '../../data/mock/oishi_mock_data.dart';
 import '../../data/models/menu_item.dart';
 import '../../state/app_state.dart';
 import '../../widgets/oishi_search_bar.dart';
@@ -17,12 +16,13 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appState = AppStateScope.of(context);
-    final favoriteMenus = OishiMockData.menuItems
-        .where((item) => item.isFavorite)
-        .take(4)
-        .toList();
-    final promoMenu = OishiMockData.menuItems.firstWhere(
+    final allMenus = appState.menuItems;
+    final favorites = allMenus.where((item) => item.isFavorite).toList();
+    final favoriteMenus =
+        (favorites.isNotEmpty ? favorites : allMenus).take(4).toList();
+    final promoMenu = allMenus.firstWhere(
       (item) => item.id == 'ayam-penyet',
+      orElse: () => allMenus.first,
     );
     const categories = [
       MenuCategory.lontong,
@@ -200,14 +200,22 @@ class HomeScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  onAdd: () {
-                    appState.addToCart(item);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('${item.name} ditambahkan ke keranjang'),
-                        duration: const Duration(seconds: 1),
-                      ),
-                    );
+                  onAdd: () async {
+                    try {
+                      await appState.addToCart(item);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('${item.name} ditambahkan ke keranjang'),
+                          duration: const Duration(seconds: 1),
+                        ),
+                      );
+                    } catch (e) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(e.toString())),
+                      );
+                    }
                   },
                 );
               },

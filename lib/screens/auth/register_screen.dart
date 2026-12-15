@@ -22,6 +22,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _acceptedTerms = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -31,7 +32,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _handleRegister() {
+  Future<void> _handleRegister() async {
     if (!_acceptedTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -41,19 +42,41 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    AppStateScope.of(context).updateUserSession(
-      name: _nameController.text.isEmpty
-          ? 'Budi Santoso'
-          : _nameController.text,
-      phone: _phoneController.text.isEmpty
-          ? '0812-3456-7890'
-          : _phoneController.text,
-    );
+    final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
+    final password = _passwordController.text;
 
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const MainShell()),
-      (_) => false,
-    );
+    if (name.isEmpty || phone.isEmpty || password.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Isi nama, nomor HP, dan kata sandi minimal 6 karakter.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    try {
+      await AppStateScope.of(context).register(
+        name: name,
+        phone: phone,
+        password: password,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const MainShell()),
+        (_) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
@@ -179,9 +202,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 18),
                     OishiPrimaryButton(
-                      label: 'Daftar Sekarang',
-                      trailingArrow: true,
-                      onPressed: _handleRegister,
+                      label: _isLoading ? 'Mendaftar...' : 'Daftar Sekarang',
+                      trailingArrow: !_isLoading,
+                      onPressed: _isLoading ? null : _handleRegister,
                     ),
                   ],
                 ),

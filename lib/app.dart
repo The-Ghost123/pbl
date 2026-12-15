@@ -16,6 +16,12 @@ class _OishiAppState extends State<OishiApp> {
   final AppState _appState = AppState();
 
   @override
+  void initState() {
+    super.initState();
+    _appState.loadPublicCatalog();
+  }
+
+  @override
   void dispose() {
     _appState.dispose();
     super.dispose();

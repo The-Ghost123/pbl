@@ -26,6 +26,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   String _selectedPayment = _paymentMethods.first;
   final _noteController = TextEditingController();
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -238,20 +239,33 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
               const SizedBox(height: 16),
               OishiPrimaryButton(
-                label: 'Pesan Sekarang',
-                trailingArrow: true,
-                onPressed: appState.cartItems.isEmpty
+                label: _isSubmitting ? 'Memproses...' : 'Pesan Sekarang',
+                trailingArrow: !_isSubmitting,
+                onPressed: (appState.cartItems.isEmpty || _isSubmitting)
                     ? null
-                    : () {
-                        final order = appState.placeOrder(
-                          paymentMethod: _selectedPayment,
-                          note: _noteController.text.trim(),
-                        );
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute<void>(
-                            builder: (_) => OrderDetailScreen(order: order),
-                          ),
-                        );
+                    : () async {
+                        setState(() => _isSubmitting = true);
+                        try {
+                          final order = await appState.placeOrder(
+                            paymentMethod: _selectedPayment,
+                            note: _noteController.text.trim(),
+                          );
+                          if (!context.mounted) return;
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute<void>(
+                              builder: (_) => OrderDetailScreen(order: order),
+                            ),
+                          );
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(e.toString())),
+                          );
+                        } finally {
+                          if (mounted) {
+                            setState(() => _isSubmitting = false);
+                          }
+                        }
                       },
               ),
             ],

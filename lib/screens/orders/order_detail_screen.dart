@@ -17,7 +17,18 @@ class OrderDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeStepIndex = OrderStatus.values.indexOf(order.status);
+    final appState = AppStateScope.of(context);
+    final currentOrder = appState.orders.firstWhere(
+      (o) => o.orderNumber == order.orderNumber,
+      orElse: () => order,
+    );
+    const progressSteps = [
+      OrderStatus.diterima,
+      OrderStatus.diproses,
+      OrderStatus.dikirim,
+      OrderStatus.selesai,
+    ];
+    final activeStepIndex = progressSteps.indexOf(currentOrder.status);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -37,27 +48,37 @@ class OrderDetailScreen extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const Icon(
-                  Icons.check_rounded,
+                child: Icon(
+                  currentOrder.status == OrderStatus.dibatalkan
+                      ? Icons.close_rounded
+                      : Icons.check_rounded,
                   size: 36,
-                  color: AppColors.forestGreenAlt,
+                  color: currentOrder.status == OrderStatus.dibatalkan
+                      ? AppColors.dangerText
+                      : AppColors.forestGreenAlt,
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Pesanan Diterima!',
+              Text(
+                currentOrder.status == OrderStatus.dibatalkan
+                    ? 'Pesanan Dibatalkan'
+                    : 'Pesanan ${currentOrder.status.label}!',
                 style: AppTextStyles.pageTitle,
               ),
               const SizedBox(height: 4),
               Text(
-                'Pesanan kamu sedang diproses oleh penjual.',
+                currentOrder.status == OrderStatus.selesai
+                    ? 'Pesanan telah selesai. Terima kasih telah memesan di OISHI!'
+                    : currentOrder.status == OrderStatus.dibatalkan
+                        ? 'Pesanan ini telah dibatalkan.'
+                        : 'Pesanan kamu sedang diproses dan dipantau secara real-time.',
                 style: AppTextStyles.bodyMuted,
               ),
               const SizedBox(height: 16),
               Row(
-                children: List.generate(OrderStatus.values.length, (index) {
-                  final step = OrderStatus.values[index];
-                  final isDone = index <= activeStepIndex;
+                children: List.generate(progressSteps.length, (index) {
+                  final step = progressSteps[index];
+                  final isDone = activeStepIndex >= 0 && index <= activeStepIndex;
                   return Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,17 +114,17 @@ class OrderDetailScreen extends StatelessWidget {
                   children: [
                     _OrderInfoRow(
                       label: 'No. Pesanan',
-                      value: order.orderNumber,
+                      value: currentOrder.orderNumber,
                     ),
                     const SizedBox(height: 10),
                     _OrderInfoRow(
                       label: 'Tanggal',
-                      value: order.dateLabel,
+                      value: currentOrder.dateLabel,
                     ),
                     const SizedBox(height: 10),
                     _OrderInfoRow(
                       label: 'Pembayaran',
-                      value: order.paymentMethod,
+                      value: currentOrder.paymentMethod,
                     ),
                   ],
                 ),
@@ -112,11 +133,11 @@ class OrderDetailScreen extends StatelessWidget {
               OishiCard(
                 padding: const EdgeInsets.all(14),
                 child: Column(
-                  children: List.generate(order.items.length, (index) {
-                    final cartItem = order.items[index];
+                  children: List.generate(currentOrder.items.length, (index) {
+                    final cartItem = currentOrder.items[index];
                     return Padding(
                       padding: EdgeInsets.only(
-                        bottom: index == order.items.length - 1 ? 0 : 12,
+                        bottom: index == currentOrder.items.length - 1 ? 0 : 12,
                       ),
                       child: Row(
                         children: [

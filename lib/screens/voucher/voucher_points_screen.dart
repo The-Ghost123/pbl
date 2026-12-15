@@ -2,7 +2,6 @@
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
-import '../../data/mock/oishi_mock_data.dart';
 import '../../state/app_state.dart';
 import '../../widgets/oishi_app_bar.dart';
 import '../../widgets/oishi_card.dart';
@@ -76,8 +75,8 @@ class VoucherPointsScreen extends StatelessWidget {
                 style: AppTextStyles.sectionTitle,
               ),
               const SizedBox(height: 10),
-              ...List.generate(OishiMockData.vouchers.length, (index) {
-                final voucher = OishiMockData.vouchers[index];
+              ...List.generate(appState.vouchers.length, (index) {
+                final voucher = appState.vouchers[index];
                 final isApplied = appState.appliedVoucher?.id == voucher.id;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -122,19 +121,28 @@ class VoucherPointsScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         ElevatedButton(
-                          onPressed: () {
-                            appState.applyVoucher(isApplied ? null : voucher);
-                            if (fromCart && !isApplied) {
-                              Navigator.of(context).pop();
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    isApplied
-                                        ? 'Voucher dilepas'
-                                        : 'Voucher ${voucher.title} diterapkan',
+                          onPressed: () async {
+                            try {
+                              await appState
+                                  .applyVoucher(isApplied ? null : voucher);
+                              if (!context.mounted) return;
+                              if (fromCart && !isApplied) {
+                                Navigator.of(context).pop();
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      isApplied
+                                          ? 'Voucher dilepas'
+                                          : 'Voucher ${voucher.title} diterapkan',
+                                    ),
                                   ),
-                                ),
+                                );
+                              }
+                            } catch (e) {
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(e.toString())),
                               );
                             }
                           },
